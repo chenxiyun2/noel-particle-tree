@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+/_site/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Local downloads from the HTML exporter
+/noel-christmas.html
+/noel-christmas (*).html

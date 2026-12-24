@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圣诞作品编辑</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden}
+  body{background:#07070c;color:#faf1f6;font:14px/1.5 system-ui,"PingFang SC",sans-serif}
+  button,input,textarea,select{font:inherit}
+  button{cursor:pointer}
+  button:disabled{cursor:wait;opacity:.64}
+  [hidden]{display:none!important}
+  #preview{position:absolute;inset:0;width:100%;height:100%;border:0;color-scheme:dark}
+  .work-panel{
+    position:fixed;z-index:2;top:18px;right:18px;width:min(370px,calc(100% - 36px));
+    max-height:calc(100dvh - 36px);overflow:auto;overscroll-behavior:contain;
+    padding:18px;border:1px solid #74586e;border-radius:17px;
+    background:linear-gradient(158deg,#231b29f7,#15131ef7 65%);
+    box-shadow:0 18px 54px #05040ab2;backdrop-filter:blur(22px);
+    scrollbar-color:#6e536e #181421
+  }
+  .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+  .creator-link{display:inline-block;margin-top:4px;color:#f0b8d8;font-size:12px;text-underline-offset:3px}
+  .creator-link:hover{color:#fff1f9}
+  h1{margin:0;font-family:"Songti SC",serif;font-size:22px;letter-spacing:.05em;font-weight:600}
+  .quiet{background:transparent;color:#e5ccdf;border:1px solid #644c63;border-radius:8px;padding:6px 10px}
+  .work-toggle{position:fixed;z-index:2;right:18px;top:18px;background:#211a28ee;box-shadow:0 7px 20px #03020788}
+  .field{margin-bottom:14px}
+  .label-row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  label{display:block;font-weight:570;margin-bottom:5px}
+  .hint{color:#ccb8cb;font-size:12px}
+  input[type=text],textarea,select{
+    width:100%;padding:9px 11px;color:#fff4f9;background:#100f19;
+    border:1px solid #5e495e;border-radius:9px;outline-offset:2px;color-scheme:dark
+  }
+  input[type=text]{min-height:42px}
+  textarea{min-height:153px;max-height:42vh;resize:vertical;white-space:pre-wrap}
+  .tree-themes{padding:0;border:0;margin:0 0 14px;min-width:0}
+  .tree-themes legend{padding:0;margin-bottom:5px;font-weight:570}
+  .theme-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .theme-option{
+    display:flex;align-items:center;gap:8px;margin:0;padding:6px 8px;cursor:pointer;
+    border:1px solid #5e495e;border-radius:8px;background:#100f19
+  }
+  .theme-option:has(:checked){border-color:var(--swatch);background:#282032}
+  .theme-option input{margin:0;accent-color:var(--swatch)}
+  .theme-swatch{
+    width:11px;height:11px;border-radius:50%;background:var(--swatch);
+    box-shadow:0 0 8px color-mix(in srgb,var(--swatch) 55%,transparent)
+  }
+  .theme-option--festive .theme-swatch{background:conic-gradient(#ea596b,#ffc068,#6cda91,#8edaff,#ba9cff,#ea596b)}
+  .music-file{margin-top:8px;padding:8px;border:1px solid #543f55;border-radius:9px}
+  .music-file input{max-width:100%;color:#f1dcec}
+  .file-caption{margin:5px 0 0;overflow-wrap:anywhere}
+  .photo-heading{margin-bottom:6px}
+  .photo-heading strong{font-weight:570}
+  .photo-list{display:grid;gap:5px;list-style:none;padding:0;margin:7px 0 0}
+  .photo-list li{
+    display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:8px;
+    padding:5px 6px;border:1px solid #543f55;border-radius:8px;background:#100f19
+  }
+  .photo-list img{width:36px;height:36px;object-fit:cover;border-radius:4px}
+  .photo-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .photo-list button{font-size:12px;padding:4px 8px}
+  .actions{display:flex;gap:8px}
+  .actions button{
+    min-height:42px;flex:1;border:1px solid #8e637d;border-radius:9px;
+    color:#fff5fa;background:#35243a;font-weight:650
+  }
+  .actions .export{color:#24101d;background:#f4bad8;border-color:#f4bad8}
+  button:hover:not(:disabled){filter:brightness(1.13)}
+  :focus-visible{outline:2px solid #f4bcdc;outline-offset:2px}
+  .status{min-height:1.5em;margin:9px 0 0;font-size:12px;color:#e8cfe2}
+  .status[data-state=error]{color:#ffb2bf}
+  @media(max-width:600px){
+    .work-panel{top:9px;right:9px;width:min(370px,calc(100% - 18px));max-height:calc(100dvh - 18px)}
+    .work-toggle{top:9px;right:9px}
+    textarea{min-height:126px}
+  }
+</style>
+</head>
+<body>
+<iframe src="scene.html" id="preview" title="圣诞作品预览" allow="autoplay"></iframe>
+<button id="show-panel" type="button" class="quiet work-toggle" aria-controls="work-panel" aria-expanded="false" hidden>显示工作面板</button>
+<aside id="work-panel" class="work-panel" aria-label="工作面板">
+  <div class="panel-heading">
+    <div>
+      <h1>工作面板</h1>
+      <a class="creator-link" href="https://space.bilibili.com/351201307" target="_blank" rel="noopener noreferrer">哔哩哔哩：萌新杰少</a>
+    </div>
+    <button id="hide-panel" type="button" class="quiet">收起</button>
+  </div>
+  <form id="editor">
+    <div class="field">
+      <label for="tree-template">动画模板</label>
+      <select id="tree-template">
+        <option value="heart">礼盒与爱心</option>
+        <option value="silver">银星与极光</option>
+        <option value="fireworks">金色烟花</option>
+      </select>
+    </div>
+    <div class="field">
+      <div class="label-row">
+        <label for="greeting-text">左侧手写文字</label>
+        <span class="hint">推荐英文</span>
+      </div>
+      <input id="greeting-text" type="text" list="greeting-suggestions" value="Merry Christmas" required>
+      <datalist id="greeting-suggestions">
+        <option value="Merry Christmas"></option>
+        <option value="Happy Holidays"></option>
+        <option value="Season’s Greetings"></option>
+        <option value="圣诞快乐"></option>
+      </datalist>
+    </div>
+    <div class="field">
+      <div class="label-row">
+        <label for="poem-text">右侧轮播文字</label>
+        <span class="hint">空行分段</span>
+      </div>
+      <textarea id="poem-text" rows="8">TO：亲爱的你
+
+圣诞快乐！
+
+雪落下来，街声就轻了。
+玻璃窗上，一盏灯亮得很慢。
+我把来不及说的话留在灯下，
+等你路过，等你看见。
+
+愿爱与好运在同一条路上，
+趁晚风还轻，走到你身边。
+若明天又遇见猜不透的天气，
+归家的窗，愿还亮着一点暖。
+
+愿难捱的夜比想象中短，
+愿眉目舒展，顺问冬安。
+这个冬天还有许多未知，
+而我们，平安就好。</textarea>
+    </div>
+    <fieldset id="tree-themes" class="tree-themes">
+      <legend>圣诞树配色</legend>
+      <div class="theme-options">
+        <label class="theme-option" style="--swatch:#ffa3d4"><input type="radio" name="tree-theme" value="rose" checked><span class="theme-swatch" aria-hidden="true"></span>粉雪</label>
+        <label class="theme-option" style="--swatch:#ffc068"><input type="radio" name="tree-theme" value="gold"><span class="theme-swatch" aria-hidden="true"></span>暖金</label>
+        <label class="theme-option" style="--swatch:#8edaff"><input type="radio" name="tree-theme" value="ice"><span class="theme-swatch" aria-hidden="true"></span>冰蓝</label>
+        <label class="theme-option" style="--swatch:#8cebb2"><input type="radio" name="tree-theme" value="pine"><span class="theme-swatch" aria-hidden="true"></span>松绿</label>
+        <label class="theme-option theme-option--festive" style="--swatch:#ffc984"><input type="radio" name="tree-theme" value="festive"><span class="theme-swatch" aria-hidden="true"></span>缤纷</label>
+      </div>
+    </fieldset>
+    <div id="fireworks-options" class="field" hidden>
+      <label for="fireworks-theme">烟花配色</label>
+      <select id="fireworks-theme">
+        <option value="gold">暖金</option>
+        <option value="rose">粉雪</option>
+        <option value="ice">冰蓝</option>
+        <option value="pine">松绿</option>
+        <option value="festive">缤纷</option>
+      </select>
+    </div>
+    <div id="silver-options" hidden>
+      <div class="field">
+        <label for="silver-theme">圣诞树配色</label>
+        <select id="silver-theme">
+          <option value="ice">银蓝</option>
+          <option value="rose">粉雪</option>
+          <option value="gold">暖金</option>
+          <option value="pine">松绿</option>
+          <option value="festive">缤纷</option>
+        </select>
+      </div>
+    </div>
+    <section class="field" aria-labelledby="photos-title">
+      <div class="label-row photo-heading">
+        <strong id="photos-title">照片挂饰</strong>
+        <span id="photo-count" class="hint">0 / 6</span>
+      </div>
+      <button id="add-photos" type="button" class="quiet">添加照片</button>
+      <input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
+      <p id="photo-feedback" class="hint file-caption" role="status"></p>
+      <ul id="photo-list" class="photo-list" aria-label="已添加的照片" hidden></ul>
+    </section>
+    <div class="field">
+      <label for="music-mode">背景音乐</label>
+      <select id="music-mode">
+        <option value="default">使用原背景音乐</option>
+        <option value="custom">选择本地音乐</option>
+        <option value="none">无音乐</option>
+      </select>
+      <div id="music-picker" class="music-file" hidden>
+        <label class="hint" for="music-file">音乐文件</label>
+        <input id="music-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac">
+        <p id="music-caption" class="hint file-caption" hidden></p>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="preview-button" type="submit">预览</button>
+      <button id="export-button" class="export" type="button">导出 HTML</button>
+    </div>
+    <div class="field" style="margin-top:14px">
+      <label for="render-quality">画质</label>
+      <select id="render-quality">
+        <option value="auto">自动</option>
+        <option value="smooth">流畅</option>
+        <option value="high">高清</option>
+      </select>
+    </div>
+    <div class="label-row">
+      <button id="replay-button" class="quiet" type="button" title="重新播放动画" aria-label="重新播放动画">&#8635;</button>
+      <button id="reset-button" class="quiet" type="button" title="恢复默认内容">恢复默认</button>
+      <span id="draft-status" class="hint" role="status"></span>
+    </div>
+    <p id="editor-status" class="status" role="status" aria-live="polite"></p>
+  </form>
+</aside>
+<script src="draft-store.js" defer></script>
+<script src="editor.js" defer></script>
+</body>
+</html>
